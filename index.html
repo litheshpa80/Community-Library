@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Community Library</title>
+<style>
+:root{font-family:Inter,system-ui,Segoe UI,sans-serif;color:#182238;background:#f5f7fb}*{box-sizing:border-box}body{margin:0}header{background:linear-gradient(120deg,#172554,#3157d5);color:white;padding:34px max(22px,calc((100% - 1100px)/2))}h1{margin:0 0 8px;font-size:clamp(28px,4vw,40px)}header p{margin:0;color:#dbe5ff}header nav{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px}header nav a{color:#fff;text-decoration:none;font-size:14px;font-weight:650}header nav a:hover{text-decoration:underline}main{max-width:1100px;margin:26px auto;padding:0 20px 50px}.panel{background:white;border:1px solid #e5e9f1;border-radius:16px;padding:20px;margin-bottom:20px;box-shadow:0 5px 22px #16264b0a}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}h2{margin:0;font-size:21px}h3{margin:0 0 8px;font-size:17px}.muted,#status,.hint{color:#68748a;font-size:14px}.fields{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}.authfields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;font-size:13px;font-weight:650;margin-bottom:7px}input{width:100%;padding:12px;border:1px solid #d6dce7;border-radius:9px;font:inherit}button{background:#3157d5;color:white;border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer}button.secondary{background:#e9edfa;color:#263c88}button.danger{background:#fff0f0;color:#a12c2c}button:disabled{opacity:.55;cursor:wait}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}.book,.item{border:1px solid #e5e9f1;border-radius:13px;padding:16px}.book p,.item p{margin:0 0 10px;color:#68748a;font-size:14px}.pill{display:inline-block;background:#eef2ff;color:#3048a5;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:700}.empty{grid-column:1/-1;padding:18px;border:1px dashed #cbd3e1;border-radius:12px;color:#68748a}.hidden{display:none!important}#status{margin-top:12px;min-height:20px}.good{color:#147a45!important}.bad{color:#b42318!important}.authbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.small{font-size:12px;color:#68748a}.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.admin-tabs button.active{background:#172554}.admin-section{margin-top:18px}.admin-table{width:100%;border-collapse:collapse;font-size:14px}.admin-table th,.admin-table td{padding:10px;border-bottom:1px solid #e7ebf2;text-align:left;vertical-align:top}.admin-table th{color:#536078;background:#f8faff}.table-wrap{overflow-x:auto}.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{padding:15px;border:1px solid #e5e9f1;border-radius:12px}.stat strong{display:block;font-size:25px;margin-top:5px}.admin-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;margin:14px 0}.admin-form label{font-size:12px;font-weight:650;display:block;margin-bottom:5px}@media(max-width:700px){.fields,.authfields{grid-template-columns:1fr}.head{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body>
+<header><h1>Community Library</h1><p>Discover books, borrow titles, reserve books, and manage your library account.</p><nav id="mainNav"><a href="#catalogue">Catalogue</a><a id="accountNav" class="hidden" href="#accountPanel">My account</a><a id="adminNav" class="hidden" href="#adminPanel">Admin dashboard</a></nav></header>
+<main>
+<section class="panel">
+<div class="head"><h2>Connect your library</h2><span class="muted">Supabase project</span></div>
+<div class="fields">
+<div class="field"><label for="url">Project URL</label><input id="url" value="https://nybkbegscmouxchugtea.supabase.co"></div>
+<div class="field"><label for="key">Publishable / anon key</label><input id="key" type="password" value="sb_publishable_flFQpEz2Yq9xn6kqc_CrTQ_pxnhdmaf" placeholder="Publishable key"></div>
+<button id="connect">Connect</button>
+</div><div id="status">Enter your Supabase publishable key and click Connect.</div>
+</section>
+
+<section id="authPanel" class="panel hidden">
+<div class="head"><h2>Member account</h2><span class="muted">Sign in or register</span></div>
+<div id="authForm">
+<div class="authfields">
+<div class="field"><label for="fullName">Full name (for new members)</label><input id="fullName" placeholder="Your full name"></div>
+<div class="field"><label for="email">Email</label><input id="email" type="email" placeholder="you@example.com"></div>
+<div class="field"><label for="password">Password</label><input id="password" type="password" minlength="6" placeholder="At least 6 characters"></div>
+</div>
+<div class="actions"><button id="signIn">Sign in</button><button id="signUp" class="secondary">Create account</button></div>
+<p class="hint">Use the email address already registered in the library to link your existing member record. New email addresses can create a new member profile.</p>
+</div>
+<div id="signedIn" class="hidden">
+<div class="authbar"><div><strong id="memberName">Member</strong><div id="memberEmail" class="muted"></div></div><button id="signOut" class="secondary">Sign out</button></div>
+</div>
+<div id="authStatus" class="hint"></div>
+</section>
+
+<section class="panel"><div class="head"><h2>Popular books</h2><span class="muted">Most borrowed</span></div><div id="popular" class="grid"><div class="empty">Connect to load popular books.</div></div></section>
+<section id="catalogue" class="panel"><div class="head"><h2>Book catalogue</h2><span id="total" class="muted"></span></div><input id="search" placeholder="Search by book title or author"><div style="height:14px"></div><div id="books" class="grid"><div class="empty">Connect to load the catalogue.</div></div></section>
+
+<section id="accountPanel" class="panel hidden">
+<div class="head"><h2>My account</h2><button id="refreshAccount" class="secondary">Refresh</button></div>
+<h3>My borrowed books</h3><p id="loanSummary" class="hint"></p><div id="myLoans" class="grid"><div class="empty">Sign in to view your loans.</div></div>
+<div style="height:18px"></div><h3>My reservations</h3><div id="myReservations" class="grid"><div class="empty">Sign in to view reservations.</div></div>
+<div style="height:18px"></div><h3>Notifications</h3><div id="myNotifications" class="grid"><div class="empty">No notifications loaded.</div></div>
+</section>
+
+<section id="adminPanel" class="panel hidden">
+<div class="head"><div><h2>Admin dashboard</h2><span class="muted">Library administration</span></div><button id="refreshAdmin" class="secondary">Refresh dashboard</button></div>
+<div id="adminStatus" class="hint"></div>
+<div id="adminStats" class="stat-grid"></div>
+<div class="admin-tabs">
+<button class="active" data-admin-tab="booksAdmin">Books</button><button class="secondary" data-admin-tab="membersAdmin">Members</button><button class="secondary" data-admin-tab="loansAdmin">Loans</button><button class="secondary" data-admin-tab="reservationsAdmin">Reservations</button>
+</div>
+<div id="booksAdmin" class="admin-section">
+<h3>Manage books</h3><form id="bookForm" class="admin-form"><div><label for="bookTitle">Title</label><input id="bookTitle" required></div><div><label for="bookAuthor">Author</label><input id="bookAuthor" required></div><div><label for="bookIsbn">ISBN (optional)</label><input id="bookIsbn"></div><div><label for="bookYear">Published year</label><input id="bookYear" type="number"></div><div><label for="bookCopies">Total copies</label><input id="bookCopies" type="number" min="1" value="1" required></div><button type="submit">Add book</button></form><div id="adminBooks" class="table-wrap"></div>
+</div>
+<div id="membersAdmin" class="admin-section hidden"><h3>Registered members</h3><div id="adminMembers" class="table-wrap"></div></div>
+<div id="loansAdmin" class="admin-section hidden"><h3>All loans</h3><div id="adminLoans" class="table-wrap"></div></div>
+<div id="reservationsAdmin" class="admin-section hidden"><h3>Reservation queue</h3><div id="adminReservations" class="table-wrap"></div></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let allBooks=[], projectUrl='', publicKey='', session=null, member=null;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const saved=()=>{try{return JSON.parse(localStorage.getItem('communityLibrarySession')||'null')}catch{return null}};
+function setStatus(message,kind=''){ $('status').textContent=message; $('status').className=kind; }
+function authMessage(message,kind=''){ $('authStatus').textContent=message; $('authStatus').className='hint '+kind; }
+function headers(token=null){return {apikey:publicKey,Authorization:'Bearer '+(token||publicKey),'Content-Type':'application/json'};}
+async function request(path,options={},authenticated=false){
+ const token=authenticated&&session?session.access_token:null;
+ const res=await fetch(projectUrl+path,{...options,headers:{...headers(token),...(options.headers||{})}});
+ const text=await res.text();let data=null;try{data=text?JSON.parse(text):null}catch{data=text}
+ if(!res.ok)throw new Error(data?.message||data?.hint||data?.error_description||('Request failed ('+res.status+'): '+text));
+ return data;
+}
+async function refreshSession(){
+ if(!session?.refresh_token)throw new Error('Please sign in again.');
+ const res=await fetch(projectUrl+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:headers(),body:JSON.stringify({refresh_token:session.refresh_token})});
+ const data=await res.json();if(!res.ok)throw new Error(data.msg||data.message||'Session expired. Please sign in again.');
+ session=data;localStorage.setItem('communityLibrarySession',JSON.stringify(session));return session;
+}
+async function authRequest(path,body){
+ const res=await fetch(projectUrl+'/auth/v1'+path,{method:'POST',headers:headers(),body:JSON.stringify(body)});
+ const data=await res.json();if(!res.ok)throw new Error(data.msg||data.message||data.error_description||'Authentication failed.');
+ return data;
+}
+async function authed(path,options={}){
+ try{return await request(path,options,true)}catch(e){
+  if(/JWT|token|expired/i.test(e.message)&&session?.refresh_token){await refreshSession();return await request(path,options,true)}
+  throw e;
+ }
+}
+function saveSession(data){session=data;localStorage.setItem('communityLibrarySession',JSON.stringify(data));}
+function showAuthState(){
+ const logged=!!session?.access_token;
+ $('authForm').classList.toggle('hidden',logged);$('signedIn').classList.toggle('hidden',!logged);
+ $('accountPanel').classList.toggle('hidden',!logged);
+ $('adminPanel').classList.toggle('hidden',!logged||!member?.is_admin);
+ $('accountNav').classList.toggle('hidden',!logged);$('adminNav').classList.toggle('hidden',!logged||!member?.is_admin);
+ if(logged){$('memberName').textContent=member?.full_name||session.user?.email||'Member';$('memberEmail').textContent=session.user?.email||'';}
+}
+function showBooks(){
+ const q=$('search').value.trim().toLowerCase();
+ const rows=allBooks.filter(b=>(b.title||'').toLowerCase().includes(q)||(b.author||'').toLowerCase().includes(q));
+ $('total').textContent=rows.length+' books';
+ $('books').innerHTML=rows.length?rows.map(b=>'<article class="book"><h3>'+esc(b.title)+'</h3><p>by '+esc(b.author||'Unknown author')+'</p><div class="muted">'+(b.published_year?'Published '+esc(b.published_year):'Publication year unavailable')+'</div><div class="actions"><span class="pill">'+(Number(b.copies_available)>0?esc(b.copies_available)+' available':'Currently unavailable')+'</span></div><div class="actions"><button data-borrow="'+esc(b.id)+'" '+(!session||Number(b.copies_available)<=0?'disabled title="No copies available or sign in required"':'')+'>Borrow</button><button class="secondary" data-reserve="'+esc(b.id)+'" '+(!session?'disabled title="Sign in to reserve"':'')+'>Reserve</button></div></article>').join(''):'<div class="empty">No matching books found.</div>';
+}
+function showPopular(rows){$('popular').innerHTML=rows.length?rows.map(b=>'<article class="book"><h3>'+esc(b.title)+'</h3><p>by '+esc(b.author||'Unknown author')+'</p><span class="pill">'+(Number(b.borrow_count)||0)+' borrows</span></article>').join(''):'<div class="empty">No borrowing data available yet.</div>'}
+async function refreshCatalogue(){
+ const res=await fetch(projectUrl+'/rest/v1/books?select=id,title,author,published_year,copies_total,copies_available&order=title.asc',{headers:headers()});
+ if(!res.ok)throw new Error('Could not refresh book availability.');
+ allBooks=await res.json();showBooks();
+}
+async function connect(){
+ projectUrl=$('url').value.trim().replace(/\/+$/,'');publicKey=$('key').value.trim();
+ if(!publicKey){setStatus('Please paste your Supabase publishable key.','bad');return}
+ $('connect').disabled=true;setStatus('Connecting to Supabase…');
+ try{
+  const [booksRes,popRes]=await Promise.all([
+   fetch(projectUrl+'/rest/v1/books?select=id,title,author,published_year,copies_total,copies_available&order=title.asc',{headers:headers()}),
+   fetch(projectUrl+'/functions/v1/popular-books',{headers:headers()})
+  ]);
+  if(!booksRes.ok)throw new Error('Catalogue API ('+booksRes.status+'): '+await booksRes.text());
+  if(!popRes.ok)throw new Error('Popular books API ('+popRes.status+'): '+await popRes.text());
+  allBooks=await booksRes.json();const pop=await popRes.json();showBooks();showPopular(pop.popular_books||[]);
+  $('authPanel').classList.remove('hidden');setStatus('Connected! Loaded '+allBooks.length+' books from Supabase.','good');
+  session=saved();if(session?.access_token){try{await refreshSession();await loadMember();}catch(e){session=null;member=null;localStorage.removeItem('communityLibrarySession');showAuthState();authMessage('Please sign in again: '+e.message,'bad');}}
+ }catch(e){setStatus('Connection failed: '+e.message,'bad')}finally{$('connect').disabled=false}
+}
+async function signUp(){
+ const email=$('email').value.trim(),password=$('password').value,full_name=$('fullName').value.trim();
+ if(!email||password.length<6||!full_name){authMessage('Enter your full name, email and a password of at least 6 characters.','bad');return}
+ try{
+  const data=await authRequest('/signup',{email,password,data:{full_name}});
+  if(data.access_token){saveSession(data);await loadMember();authMessage('Account created and signed in.','good')}
+  else authMessage('Account created! Check your email to confirm the address, then sign in.');
+ }catch(e){authMessage(e.message,'bad')}
+}
+async function signIn(){
+ const email=$('email').value.trim(),password=$('password').value;
+ if(!email||!password){authMessage('Enter your email and password.','bad');return}
+ try{const data=await authRequest('/token?grant_type=password',{email,password});saveSession(data);await loadMember();authMessage('Signed in successfully.','good')}
+ catch(e){authMessage(e.message,'bad')}
+}
+async function loadMember(){
+ const uid=session?.user?.id;if(!uid)throw new Error('No signed-in user.');
+ const rows=await authed('/rest/v1/members?select=id,full_name,email,is_admin,is_active&auth_user_id=eq.'+encodeURIComponent(uid)+'&limit=1');
+ if(!rows.length)throw new Error('Your login is not linked to a library member. Contact the library administrator.');
+ if(!rows[0].is_active)throw new Error('Your library membership is inactive. Please contact the administrator.');
+ member=rows[0];showAuthState();await loadAccount();if(member.is_admin)await loadAdmin();
+}
+async function loadAccount(){
+ if(!member)return;
+ const id=encodeURIComponent(member.id);
+ const [loans,reservations,notifications]=await Promise.all([
+  authed('/rest/v1/loans?select=id,book_id,borrowed_on,due_on,returned_on,books(title,author)&member_id=eq.'+id+'&order=borrowed_on.desc'),
+  authed('/rest/v1/reservations?select=id,book_id,status,created_at,fulfilled_at,books(title,author)&member_id=eq.'+id+'&order=created_at.desc'),
+  authed('/rest/v1/member_notifications?select=id,message,created_at,read_at&member_id=eq.'+id+'&order=created_at.desc')
+ ]);
+ const activeCount=loans.filter(l=>!l.returned_on).length;$('loanSummary').textContent='Active loans: '+activeCount+' / 5. Standard loan period: 14 days.';
+ $('myLoans').innerHTML=loans.length?loans.map(l=>'<article class="item"><h3>'+esc(l.books?.title||'Book')+'</h3><p>Borrowed: '+esc(l.borrowed_on)+'</p>'+(l.due_on?'<p>Due: '+esc(l.due_on)+'</p>':'')+'<span class="pill">'+(l.returned_on?'Returned '+esc(l.returned_on):(l.due_on&&l.due_on<new Date().toISOString().slice(0,10)?'OVERDUE':'Currently borrowed'))+'</span>'+(l.returned_on?'':'<div class="actions"><button class="secondary" data-return="'+esc(l.id)+'">Return book</button></div>')+'</article>').join(''):'<div class="empty">You have no borrowed books.</div>';
+ $('myReservations').innerHTML=reservations.length?reservations.map(r=>'<article class="item"><h3>'+esc(r.books?.title||'Book')+'</h3><p>Requested: '+esc(new Date(r.created_at).toLocaleString())+'</p><span class="pill">'+esc(r.status)+'</span>'+(r.status==='pending'?'<div class="actions"><button class="danger" data-cancel="'+esc(r.id)+'">Cancel reservation</button></div>':'')+'</article>').join(''):'<div class="empty">You have no reservations.</div>';
+ $('myNotifications').innerHTML=notifications.length?notifications.map(n=>'<article class="item"><p>'+esc(n.message)+'</p><span class="small">'+esc(new Date(n.created_at).toLocaleString())+'</span></article>').join(''):'<div class="empty">No notifications yet.</div>';
+}
+async function borrowBook(id){
+ try{
+  await authed('/rest/v1/loans',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({member_id:member.id,book_id:id})});
+  authMessage('Book borrowed successfully! Due in 14 days.','good');await refreshCatalogue();await loadAccount();
+ }catch(e){authMessage(e.message,'bad')}
+}
+async function reserveBook(id){
+ try{
+  await authed('/rest/v1/reservations',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({member_id:member.id,book_id:id})});
+  authMessage('Reservation placed! You will receive a notification when a copy becomes available.','good');await loadAccount();
+ }catch(e){authMessage(e.message,'bad')}
+}
+async function returnBook(id){
+ try{await authed('/rest/v1/loans?id=eq.'+encodeURIComponent(id)+'&returned_on=is.null',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({returned_on:new Date().toISOString().slice(0,10)})});authMessage('Book marked as returned.','good');await refreshCatalogue();await loadAccount()}
+ catch(e){authMessage(e.message,'bad')}
+}
+async function cancelReservation(id){
+ try{await authed('/rest/v1/reservations?id=eq.'+encodeURIComponent(id)+'&status=eq.pending',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'cancelled'})});authMessage('Reservation cancelled.','good');await loadAccount()}
+ catch(e){authMessage(e.message,'bad')}
+}
+
+function adminMessage(message,kind=''){ $('adminStatus').textContent=message; $('adminStatus').className='hint '+kind; }
+async function loadAdmin(){
+ if(!member?.is_admin)throw new Error('Administrator access required.');
+ adminMessage('Loading administration data…');
+ const [books,members,loans,reservations]=await Promise.all([
+  authed('/rest/v1/books?select=id,title,author,isbn,published_year,copies_total,copies_available&order=title.asc'),
+  authed('/rest/v1/members?select=id,full_name,email,joined_on,is_active&order=joined_on.desc'),
+  authed('/rest/v1/loans?select=id,borrowed_on,due_on,returned_on,books(title),members(full_name,email)&order=borrowed_on.desc'),
+  authed('/rest/v1/reservations?select=id,status,created_at,fulfilled_at,books(title),members(full_name,email)&order=created_at.asc')
+ ]);
+ allBooks=books;showBooks();
+ const activeLoans=loans.filter(x=>!x.returned_on).length;
+ const pending=reservations.filter(x=>x.status==='pending').length;
+ const overdue=loans.filter(x=>!x.returned_on&&x.due_on&&x.due_on<new Date().toISOString().slice(0,10)).length;
+ $('adminStats').innerHTML=[
+  ['Books',books.length],['Members',members.length],['Active loans',activeLoans],['Overdue loans',overdue],['Pending reservations',pending]
+ ].map(x=>'<div class="stat"><span class="muted">'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('');
+ $('adminBooks').innerHTML=books.length?'<table class="admin-table"><thead><tr><th>Book</th><th>Author</th><th>Year</th><th>Copies</th><th>Actions</th></tr></thead><tbody>'+books.map(b=>'<tr><td>'+esc(b.title)+'</td><td>'+esc(b.author)+'</td><td>'+esc(b.published_year||'—')+'</td><td>'+esc(b.copies_total)+'</td><td><button class="secondary" data-edit-book="'+esc(b.id)+'">Edit</button> <button class="danger" data-delete-book="'+esc(b.id)+'">Delete</button></td></tr>').join('')+'</tbody></table>':'<div class="empty">No books found.</div>';
+ $('adminMembers').innerHTML=members.length?'<table class="admin-table"><thead><tr><th>Member</th><th>Email</th><th>Joined</th><th>Status</th><th>Action</th></tr></thead><tbody>'+members.map(m=>'<tr><td>'+esc(m.full_name)+'</td><td>'+esc(m.email)+'</td><td>'+esc(m.joined_on)+'</td><td>'+(m.is_active?'Active':'Inactive')+'</td><td><button class="secondary" data-member-status="'+esc(m.id)+'" data-active="'+String(m.is_active)+'">'+(m.is_active?'Deactivate':'Activate')+'</button></td></tr>').join('')+'</tbody></table>':'<div class="empty">No members found.</div>';
+ $('adminLoans').innerHTML=loans.length?'<table class="admin-table"><thead><tr><th>Member</th><th>Book</th><th>Borrowed</th><th>Due date</th><th>Returned</th><th>Action</th></tr></thead><tbody>'+loans.map(l=>'<tr><td>'+esc(l.members?.full_name||'Member')+'<div class="small">'+esc(l.members?.email||'')+'</div></td><td>'+esc(l.books?.title||'Book')+'</td><td>'+esc(l.borrowed_on)+'</td><td>'+esc(l.due_on||'—')+(!l.returned_on&&l.due_on&&l.due_on<new Date().toISOString().slice(0,10)?' <span class="pill">Overdue</span>':'')+'</td><td>'+esc(l.returned_on||'Not returned')+'</td><td>'+(l.returned_on?'—':'<button class="secondary" data-admin-return="'+esc(l.id)+'">Mark returned</button>')+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">No loans found.</div>';
+ $('adminReservations').innerHTML=reservations.length?'<table class="admin-table"><thead><tr><th>Member</th><th>Book</th><th>Requested</th><th>Status</th><th>Action</th></tr></thead><tbody>'+reservations.map(r=>'<tr><td>'+esc(r.members?.full_name||'Member')+'<div class="small">'+esc(r.members?.email||'')+'</div></td><td>'+esc(r.books?.title||'Book')+'</td><td>'+esc(new Date(r.created_at).toLocaleString())+'</td><td>'+esc(r.status)+'</td><td>'+(r.status==='pending'?'<button class="danger" data-admin-cancel="'+esc(r.id)+'">Cancel</button>':'—')+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">No reservations found.</div>';
+ adminMessage('Dashboard updated.','good');
+}
+async function saveBook(e){
+ e.preventDefault();
+ try{
+  const payload={title:$('bookTitle').value.trim(),author:$('bookAuthor').value.trim(),isbn:$('bookIsbn').value.trim()||null,published_year:$('bookYear').value?Number($('bookYear').value):null,copies_total:Number($('bookCopies').value)};
+  await authed('/rest/v1/books',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(payload)});
+  $('bookForm').reset();$('bookCopies').value='1';adminMessage('Book added successfully.','good');await loadAdmin();
+ }catch(e){adminMessage(e.message,'bad')}
+}
+async function adminBookAction(e){
+ const edit=e.target.closest('[data-edit-book]'),del=e.target.closest('[data-delete-book]');
+ if(edit){
+  const b=allBooks.find(x=>x.id===edit.dataset.editBook);if(!b)return;
+  const title=prompt('Book title:',b.title);if(title===null)return;
+  const author=prompt('Author:',b.author);if(author===null)return;
+  const copies=prompt('Total copies:',b.copies_total);if(copies===null)return;
+  const year=prompt('Published year (leave blank if unknown):',b.published_year??'');if(year===null)return;
+  try{await authed('/rest/v1/books?id=eq.'+encodeURIComponent(b.id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({title:title.trim(),author:author.trim(),copies_total:Number(copies),published_year:year.trim()?Number(year):null})});adminMessage('Book updated.','good');await loadAdmin()}catch(err){adminMessage(err.message,'bad')}
+ }
+ if(del){
+  const b=allBooks.find(x=>x.id===del.dataset.deleteBook);if(!b||!confirm('Delete "'+b.title+'"? Books with loan or reservation history may be protected by database relationships.'))return;
+  try{await authed('/rest/v1/books?id=eq.'+encodeURIComponent(b.id),{method:'DELETE',headers:{Prefer:'return=minimal'}});adminMessage('Book deleted.','good');await loadAdmin()}catch(err){adminMessage(err.message,'bad')}
+ }
+}
+async function adminMemberAction(e){
+ const b=e.target.closest('[data-member-status]');if(!b)return;
+ const next=b.dataset.active!=='true';
+ if(!confirm((next?'Activate':'Deactivate')+' this member?'))return;
+ try{await authed('/rest/v1/members?id=eq.'+encodeURIComponent(b.dataset.memberStatus),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({is_active:next})});adminMessage('Member status updated.','good');await loadAdmin()}catch(err){adminMessage(err.message,'bad')}
+}
+async function adminLoanAction(e){
+ const b=e.target.closest('[data-admin-return]');if(!b)return;
+ if(!confirm('Mark this loan as returned?'))return;
+ try{await authed('/rest/v1/loans?id=eq.'+encodeURIComponent(b.dataset.adminReturn)+'&returned_on=is.null',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({returned_on:new Date().toISOString().slice(0,10)})});adminMessage('Loan returned. Reservation queue has been processed.','good');await loadAdmin()}catch(err){adminMessage(err.message,'bad')}
+}
+async function adminReservationAction(e){
+ const b=e.target.closest('[data-admin-cancel]');if(!b)return;
+ if(!confirm('Cancel this pending reservation?'))return;
+ try{await authed('/rest/v1/reservations?id=eq.'+encodeURIComponent(b.dataset.adminCancel)+'&status=eq.pending',{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status:'cancelled'})});adminMessage('Reservation cancelled.','good');await loadAdmin()}catch(err){adminMessage(err.message,'bad')}
+}
+
+async function signOut(){
+ try{if(session?.access_token)await fetch(projectUrl+'/auth/v1/logout',{method:'POST',headers:headers(session.access_token)});}catch{}
+ session=null;member=null;localStorage.removeItem('communityLibrarySession');showAuthState();showBooks();authMessage('You have signed out.','good');
+ $('myLoans').innerHTML='<div class="empty">Sign in to view your loans.</div>';$('myReservations').innerHTML='<div class="empty">Sign in to view reservations.</div>';$('myNotifications').innerHTML='<div class="empty">No notifications loaded.</div>';
+}
+$('connect').addEventListener('click',connect);$('search').addEventListener('input',showBooks);
+$('signUp').addEventListener('click',signUp);$('signIn').addEventListener('click',signIn);$('signOut').addEventListener('click',signOut);
+$('refreshAccount').addEventListener('click',()=>loadAccount().catch(e=>authMessage(e.message,'bad')));
+$('refreshAdmin').addEventListener('click',()=>loadAdmin().catch(e=>adminMessage(e.message,'bad')));
+$('adminPanel').addEventListener('click',e=>{const b=e.target.closest('[data-admin-tab]');if(!b)return;document.querySelectorAll('[data-admin-tab]').forEach(x=>{x.classList.toggle('active',x===b);x.classList.toggle('secondary',x!==b)});['booksAdmin','membersAdmin','loansAdmin','reservationsAdmin'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.adminTab));});
+$('bookForm').addEventListener('submit',saveBook);
+$('adminBooks').addEventListener('click',adminBookAction);
+$('adminMembers').addEventListener('click',adminMemberAction);
+$('adminLoans').addEventListener('click',adminLoanAction);
+$('adminReservations').addEventListener('click',adminReservationAction);
+$('books').addEventListener('click',e=>{const b=e.target.closest('[data-borrow]'),r=e.target.closest('[data-reserve]');if(b&&member)borrowBook(b.dataset.borrow);if(r&&member)reserveBook(r.dataset.reserve)});
+$('myLoans').addEventListener('click',e=>{const b=e.target.closest('[data-return]');if(b)returnBook(b.dataset.return)});
+$('myReservations').addEventListener('click',e=>{const b=e.target.closest('[data-cancel]');if(b)cancelReservation(b.dataset.cancel)});
+window.addEventListener('DOMContentLoaded',()=>connect());
+</script></body></html>
